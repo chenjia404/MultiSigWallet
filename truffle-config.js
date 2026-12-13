@@ -4,7 +4,7 @@ module.exports = {
       version: require.resolve("solc/soljson.js"),
       settings: {
         optimizer: { enabled: true, runs: 200 },
-        evmVersion: "paris"
+        evmVersion: "istanbul"
       }
     }
   },

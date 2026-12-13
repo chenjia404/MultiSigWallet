@@ -3,6 +3,17 @@ const Factory = artifacts.require('MultiSigWalletFactory')
 const LimitedWallet = artifacts.require('MultiSigWalletWithDailyLimit')
 
 contract('Solidity 0.8 兼容性', ([first, second, recipient]) => {
+    it('编译产物和测试链均使用 Istanbul 规则', async () => {
+        for (const artifact of [Wallet, Factory, LimitedWallet, artifacts.require('MultiSigWalletWithDailyLimitFactory')]) {
+            assert.equal(JSON.parse(artifact.metadata).settings.evmVersion, 'istanbul')
+        }
+
+        // 仅模拟创建调用，测量 GAS 两次读数之差。Istanbul 下首次 SLOAD 消耗 800，
+        // PUSH1、POP 和第二次 GAS 共消耗 7，可识别误用 Berlin 及后续分叉的情况。
+        const cost = await web3.eth.call({data: '0x5a600054505a900360005260206000f3'})
+        assert.equal(web3.utils.hexToNumber(cost), 807)
+    })
+
     it('普通工厂创建的钱包可通过两个入口收款并记录事件', async () => {
         const factory = await Factory.new()
         await factory.create([first, second], 2, {from: first})

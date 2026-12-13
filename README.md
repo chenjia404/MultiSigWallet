@@ -11,7 +11,7 @@ The purpose of multisig wallets is to increase security by requiring multiple pa
 
 ## Solidity 0.8 合约
 
-根目录使用本地 solc 0.8.39、Truffle 5.11.5 和 Paris 目标指令集。以下命令已在 Node.js 24 下验证。安装时跳过旧版 DApp 的安装脚本。
+根目录使用本地 solc 0.8.39、Truffle 5.11.5，默认以 QKI 主网所需的 Istanbul 为 EVM 编译目标。以下命令已在 Node.js 24 下验证。安装时跳过旧版 DApp 的安装脚本。
 
 ```sh
 npm ci --ignore-scripts
@@ -19,7 +19,7 @@ npm run compile
 npm test
 ```
 
-测试使用临时 Ganache 网络，跳过部署迁移。编译产物位于 build/contracts。Node.js 24 下 Ganache 可能提示无法加载原生 µWS 模块，此时会自动使用 JavaScript 实现。
+测试使用与编译目标一致的 Istanbul 临时 Ganache 网络，跳过部署迁移。编译产物位于 build/contracts。Node.js 24 下 Ganache 可能提示无法加载原生 µWS 模块，此时会自动使用 JavaScript 实现。
 
 旧钱包和工厂没有代理升级入口。更新源码不会修改已部署的合约或迁移资产。下文中的 Node.js 6 环境仅适用于旧版 DApp。
 
