@@ -1,4 +1,5 @@
-pragma solidity ^0.4.15;
+// SPDX-License-Identifier: LGPL-3.0-only
+pragma solidity ^0.8.39;
 import "./MultiSigWallet.sol";
 
 
@@ -25,8 +26,7 @@ contract MultiSigWalletWithDailyLimit is MultiSigWallet {
     /// @param _owners List of initial owners.
     /// @param _required Number of required confirmations.
     /// @param _dailyLimit Amount in wei, which can be withdrawn without confirmations on a daily basis.
-    function MultiSigWalletWithDailyLimit(address[] _owners, uint _required, uint _dailyLimit)
-        public
+    constructor(address[] memory _owners, uint _required, uint _dailyLimit)
         MultiSigWallet(_owners, _required)
     {
         dailyLimit = _dailyLimit;
@@ -39,13 +39,13 @@ contract MultiSigWalletWithDailyLimit is MultiSigWallet {
         onlyWallet
     {
         dailyLimit = _dailyLimit;
-        DailyLimitChange(_dailyLimit);
+        emit DailyLimitChange(_dailyLimit);
     }
 
-    /// @dev Allows anyone to execute a confirmed transaction or ether withdraws until daily limit is reached.
+    /// @dev 已确认该交易的签名人可以尝试执行。
     /// @param transactionId Transaction ID.
     function executeTransaction(uint transactionId)
-        public
+        public override
         ownerExists(msg.sender)
         confirmed(transactionId, msg.sender)
         notExecuted(transactionId)
@@ -56,10 +56,10 @@ contract MultiSigWalletWithDailyLimit is MultiSigWallet {
             txn.executed = true;
             if (!_confirmed)
                 spentToday += txn.value;
-            if (external_call(txn.destination, txn.value, txn.data.length, txn.data))
-                Execution(transactionId);
+            if (external_call(txn.destination, txn.value, txn.data))
+                emit Execution(transactionId);
             else {
-                ExecutionFailure(transactionId);
+                emit ExecutionFailure(transactionId);
                 txn.executed = false;
                 if (!_confirmed)
                     spentToday -= txn.value;
@@ -72,31 +72,30 @@ contract MultiSigWalletWithDailyLimit is MultiSigWallet {
      */
     /// @dev Returns if amount is within daily limit and resets spentToday after one day.
     /// @param amount Amount to withdraw.
-    /// @return Returns if amount is under daily limit.
+    /// @return 金额是否在限额内。
     function isUnderLimit(uint amount)
         internal
         returns (bool)
     {
-        if (now > lastDay + 24 hours) {
-            lastDay = now;
+        if (block.timestamp > lastDay + 24 hours) {
+            lastDay = block.timestamp;
             spentToday = 0;
         }
-        if (spentToday + amount > dailyLimit || spentToday + amount < spentToday)
-            return false;
-        return true;
+        // 下调限额或提交极大金额时，交易仍可等待多签确认。
+        return spentToday <= dailyLimit && amount <= dailyLimit - spentToday;
     }
 
     /*
      * Web3 call functions
      */
     /// @dev Returns maximum withdraw amount.
-    /// @return Returns amount.
+    /// @return 剩余可提取金额。
     function calcMaxWithdraw()
         public
-        constant
+        view
         returns (uint)
     {
-        if (now > lastDay + 24 hours)
+        if (block.timestamp > lastDay + 24 hours)
             return dailyLimit;
         if (dailyLimit < spentToday)
             return 0;

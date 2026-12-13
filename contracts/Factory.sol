@@ -1,4 +1,5 @@
-pragma solidity ^0.4.15;
+// SPDX-License-Identifier: LGPL-3.0-only
+pragma solidity ^0.8.39;
 
 contract Factory {
 
@@ -18,10 +19,10 @@ contract Factory {
      */
     /// @dev Returns number of instantiations by creator.
     /// @param creator Contract creator.
-    /// @return Returns number of instantiations by creator.
+    /// @return 创建者部署的合约数量。
     function getInstantiationCount(address creator)
         public
-        constant
+        view
         returns (uint)
     {
         return instantiations[creator].length;
@@ -37,6 +38,6 @@ contract Factory {
     {
         isInstantiation[instantiation] = true;
         instantiations[msg.sender].push(instantiation);
-        ContractInstantiation(msg.sender, instantiation);
+        emit ContractInstantiation(msg.sender, instantiation);
     }
 }

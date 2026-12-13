@@ -1,4 +1,5 @@
-pragma solidity ^0.4.15;
+// SPDX-License-Identifier: LGPL-3.0-only
+pragma solidity ^0.8.39;
 
 
 /// @title Contract for testing low-level calls issued from the multisig wallet
@@ -20,10 +21,6 @@ contract TestCalls {
 		_;
 	}
 
-	function TestCalls() setMsgFields public {
-		// This constructor will be used to test the creation via multisig wallet
-	}
-
 	function receive1uint(uint a) setMsgFields payable public {
 		uint1 = a;
 	}
@@ -33,11 +30,13 @@ contract TestCalls {
 		uint2 = b;
 	}
 
-	function receive1bytes(bytes c) setMsgFields payable public {
+	function receive1bytes(bytes memory c) setMsgFields payable public {
 		byteArray1 = c;
 	}
 
-	function nonPayable() setMsgFields public {
+	function nonPayable() external {
+		lastMsgDataLength = msg.data.length;
+		lastMsgValue = 0;
 	}
 
 }

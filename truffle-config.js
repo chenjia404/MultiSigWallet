@@ -1,4 +1,13 @@
 module.exports = {
+  compilers: {
+    solc: {
+      version: require.resolve("solc/soljson.js"),
+      settings: {
+        optimizer: { enabled: true, runs: 200 },
+        evmVersion: "paris"
+      }
+    }
+  },
   networks: {
     development: {
       host: "localhost",

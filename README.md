@@ -9,7 +9,19 @@ Ethereum Multisignature Wallet
 
 The purpose of multisig wallets is to increase security by requiring multiple parties to agree on transactions before execution. Transactions can be executed only when confirmed by a predefined number of owners. A web user interface can be found [here](/dapp).
 
-**NOTE:** Not compatible with current NodeJS LTS. Recommended NodeJS version is v6.17.1 (last LTS for v6).
+## Solidity 0.8 合约
+
+根目录使用本地 solc 0.8.39、Truffle 5.11.5 和 Paris 目标指令集。以下命令已在 Node.js 24 下验证。安装时跳过旧版 DApp 的安装脚本。
+
+```sh
+npm ci --ignore-scripts
+npm run compile
+npm test
+```
+
+测试使用临时 Ganache 网络，跳过部署迁移。编译产物位于 build/contracts。Node.js 24 下 Ganache 可能提示无法加载原生 µWS 模块，此时会自动使用 JavaScript 实现。
+
+旧钱包和工厂没有代理升级入口。更新源码不会修改已部署的合约或迁移资产。下文中的 Node.js 6 环境仅适用于旧版 DApp。
 
 Features
 -------------
@@ -33,7 +45,7 @@ Being used by
 - [Weifund](http://weifund.io/)
 - StabL
 
-Install
+旧版 DApp 安装
 -------------
 ```
 # For Ubuntu/Debian you need to install libusb development headers
@@ -50,16 +62,11 @@ nvm install v6.17.1
 # node-gyp is required for 'npm install' to work correctly
 npm install node-gyp
 
+cd dapp
 npm install
 ```
 
-Test
--------------
-### Run contract tests:
-```
-npm test
-```
-### Run interface tests:
+### 在仓库根目录运行界面测试
 ```
 npm run test-dapp
 ```
