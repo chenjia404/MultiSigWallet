@@ -3,10 +3,10 @@
   "version": "1.6.0",
   "description": "Ethereum MultiSignature Wallet. Main module, for installing all dependencies",
   "scripts": {
-    "test-dapp": "cd dapp && npm test",
+    "test-dapp": "cd dapp && pnpm test",
     "test": "truffle test --config truffle-test-config.js --migrate-none",
-    "install": "cd dapp && npm install",
-    "start": "cd dapp && npm start",
+    "install": "cd dapp && pnpm install",
+    "start": "cd dapp && pnpm dev",
     "compile": "truffle compile --all"
   },
   "repository": {

@@ -11,7 +11,7 @@ The purpose of multisig wallets is to increase security by requiring multiple pa
 
 ## Solidity 0.8 合约
 
-根目录使用本地 solc 0.8.39、Truffle 5.11.5，默认以 QKI 主网所需的 Istanbul 为 EVM 编译目标。以下命令已在 Node.js 24 下验证。安装时跳过旧版 DApp 的安装脚本。
+根目录使用本地 solc 0.8.39、Truffle 5.11.5，默认以 QKI 主网所需的 Istanbul 为 EVM 编译目标。以下命令已在 Node.js 24 下验证。界面在 `dapp/`，用 pnpm 安装，说明见 [dapp/README.md](dapp/README.md)。
 
 ```sh
 npm ci --ignore-scripts
@@ -21,7 +21,7 @@ npm test
 
 测试使用与编译目标一致的 Istanbul 临时 Ganache 网络，跳过部署迁移。编译产物位于 build/contracts。Node.js 24 下 Ganache 可能提示无法加载原生 µWS 模块，此时会自动使用 JavaScript 实现。
 
-旧钱包和工厂没有代理升级入口。更新源码不会修改已部署的合约或迁移资产。下文中的 Node.js 6 环境仅适用于旧版 DApp。
+旧钱包和工厂没有代理升级入口。更新源码不会修改已部署的合约或迁移资产。
 
 Features
 -------------
@@ -45,31 +45,19 @@ Being used by
 - [Weifund](http://weifund.io/)
 - StabL
 
-旧版 DApp 安装
+界面
 -------------
-```
-# For Ubuntu/Debian you need to install libusb development headers
-apt install -y libusb-1.0-0-dev
 
-git clone https://github.com/gnosis/MultiSigWallet.git
-cd MultiSigWallet
+`dapp/` 是手机优先的 QKI 多签界面。安装、局域网打开和钱包连接见 [dapp/README.md](dapp/README.md)。
 
-# Latest NodeJS (v12.13.0) does NOT appear to work correctly.
-# You should use NVM and install Node v6.17.1 for best results: https://github.com/nvm-sh/nvm
-# Tested by @Privex on 2019-Nov-06 with v6.17.1 with success
-nvm install v6.17.1
-
-# node-gyp is required for 'npm install' to work correctly
-npm install node-gyp
-
+```sh
 cd dapp
-npm install
+pnpm install
+pnpm test
+pnpm dev
 ```
 
-### 在仓库根目录运行界面测试
-```
-npm run test-dapp
-```
+仓库根目录也可以运行 `npm run test-dapp` 和 `npm start`。
 
 Deploy Contracts
 -------------
